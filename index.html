@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>رول‌پلی مستقل</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf7ff;--card:#fff;--tx:#2a2238;--mut:#7d7390;--ac:#7c4dff;--ac2:#efe8ff;--bd:#e4dcf5;--me:#7c4dff;--meT:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15111f;--card:#201a2e;--tx:#efe9fb;--mut:#a79bc0;--ac:#a98bff;--ac2:#2c2442;--bd:#352c4d}}
+:root[data-theme="dark"]{--bg:#15111f;--card:#201a2e;--tx:#efe9fb;--mut:#a79bc0;--ac:#a98bff;--ac2:#2c2442;--bd:#352c4d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;font-size:16px}
+.view{display:none;height:100%;flex-direction:column}
+.view.on{display:flex}
+header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--bd)}
+header h1{font-size:18px;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--ac);color:#fff;cursor:pointer}
+button.s{background:var(--ac2);color:var(--ac)}
+button.d{background:#e5484d;color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.ic{background:none;color:var(--tx);padding:6px 10px;font-size:20px}
+.scroll{flex:1;overflow-y:auto;padding:14px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--ac2);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
+.av img{width:100%;height:100%;object-fit:cover}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px;cursor:pointer}
+.item b{display:block}.item small{color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
+.empty{text-align:center;color:var(--mut);margin-top:60px;line-height:2;white-space:pre-line}
+label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mut)}
+input[type=text],input[type=password],input[type=range],select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px}
+input[type=range]{padding:0;border:0;background:transparent}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center}.row button{flex:1}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:14px}
+.sec h2{margin:0 0 8px;font-size:16px}
+.gal{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+.gi{flex:none;width:84px;position:relative}
+.gi img{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block}
+.gi input{width:100%;font-size:12px;padding:4px;margin-top:3px}
+.gi b{position:absolute;top:3px;left:3px;background:#000a;color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;font-size:13px;line-height:20px;cursor:pointer}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.r{display:flex;gap:8px;align-items:flex-end;max-width:92%}.r.u{align-self:flex-start}.r.a{align-self:flex-end}.av.sm{width:34px;height:34px;font-size:15px;cursor:default}.m{min-width:0;padding:10px 14px;border-radius:18px;white-space:pre-wrap;line-height:1.8;word-break:break-word}
+.m.u{align-self:flex-start;background:var(--me);color:var(--meT);border-bottom-right-radius:4px}
+.m.a{align-self:flex-end;background:var(--card);border:1px solid var(--bd);border-bottom-left-radius:4px}
+.bar{display:flex;gap:8px;padding:10px;background:var(--card);border-top:1px solid var(--bd);align-items:flex-end}
+.bar textarea{min-height:44px;max-height:120px;flex:1}
+.panel{display:none;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--bd);max-height:55%;overflow-y:auto}
+.panel.on{display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:99;max-width:90%;text-align:center;font-size:14px}
+.hint{font-size:13px;color:var(--mut);line-height:1.7;background:var(--ac2);padding:10px 12px;border-radius:12px;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div id="list" class="view on">
+  <header>
+    <h1>🎭 رول‌پلی</h1>
+    <button class="ic" id="themeBtn" title="تغییر تم">🌓</button>
+    <button class="ic" id="cfgBtn" title="تنظیمات هوش مصنوعی">⚙️</button>
+    <button id="newBtn">+ چت جدید</button>
+  </header>
+  <div class="scroll" id="chats"></div>
+</div>
+
+<div id="settings" class="view">
+  <header><button class="ic" id="sBack">→</button><h1>⚙️ اتصال به هوش مصنوعی</h1></header>
+  <div class="scroll">
+    <div class="sec">
+      <h2>سرویس‌دهنده</h2>
+      <label style="margin-top:0">نوع اتصال</label>
+      <select id="sPreset">
+        <option value="openrouter">OpenRouter (پیشنهادی برای کروم/فایرفاکس - هم گروک هم رایگان)</option>
+        <option value="xai">xAI مستقیم (Grok API - ممکن است مرورگر CORS را ببندد)</option>
+        <option value="custom">دلخواه / آفلاین (Ollama, LM Studio, Proxy)</option>
+      </select>
+      <label>آدرس API (Endpoint)</label>
+      <input type="text" id="sEnd" dir="ltr" placeholder="https://openrouter.ai/api/v1/chat/completions">
+      <label>کلید دسترسی (API Key)</label>
+      <input type="password" id="sKey" dir="ltr" placeholder="sk-or-v1-...">
+      <label>انتخاب سریع مدل</label>
+      <select id="sModelPick">
+        <option value="x-ai/grok-latest">Grok Latest (جدیدترین گروک روی OpenRouter - پولی)</option>
+        <option value="x-ai/grok-4.3">Grok 4.3 (اقتصادی‌تر روی OpenRouter - پولی)</option>
+        <option value="openrouter/free">OpenRouter Free (مدل رایگان خودکار - بدون کارت بانکی)</option>
+        <option value="google/gemma-4-31b-it:free">Gemma 4 31B (رایگان روی OpenRouter)</option>
+        <option value="__custom__">مدل دلخواه (پایین بنویس)</option>
+      </select>
+      <label>نام دقیق مدل (Model ID)</label>
+      <input type="text" id="sModel" dir="ltr" placeholder="x-ai/grok-latest">
+      <label>خلاقیت و تندی احساسات (Temperature): <b id="tempVal">0.95</b></label>
+      <input type="range" id="sTemp" min="0.4" max="1.3" step="0.05" value="0.95">
+      <div class="hint">
+        💡 برای گرفتن کلید رایگان OpenRouter برو سایت <b>openrouter.ai</b>، ثبت‌نام کن و توی بخش Keys یه کلید بساز. برای استفاده از <b>Grok</b> روی OpenRouter کافیه چند دلار اکانتت رو شارژ کنی؛ بدون شارژ هم می‌تونی با مدل‌های `:free` یا `openrouter/free` روزانه تا ۵۰ پیام رایگان تست کنی.
+      </div>
+      <button id="saveCfg" style="width:100%;margin-top:14px">ذخیره تنظیمات ✅</button>
+    </div>
+
+    <div class="sec">
+      <h2>پشتیبان‌گیری از داستان‌ها</h2>
+      <div class="row">
+        <button class="s" id="bakExp">💾 خروجی بکاپ (JSON)</button>
+        <button class="s" id="bakImp">📂 بازیابی بکاپ</button>
+      </div>
+      <input type="file" id="impFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</div>
+
+<div id="form" class="view">
+  <header><button class="ic" id="fBack">→</button><h1 id="fH">ساخت چت جدید</h1></header>
+  <div class="scroll">
+    <label style="margin-top:0">اسم داستان</label><input type="text" id="fTitle" placeholder="مثلاً: سرزمین پنج دروازه">
+    <label>زبان چت</label>
+    <select id="fLang"><option>فارسی</option><option>English</option><option>Español</option><option>Français</option><option>Deutsch</option><option>Türkçe</option><option>العربية</option><option>Italiano</option><option>日本語</option><option>한국어</option></select>
+    <label>حالت چت</label>
+    <select id="fTalk"><option value="chat">فقط حرف زدن (چت عادی، بدون پیشروی داستان)</option><option value="story">داستان (ماجراجویی و پیشروی صحنه)</option></select>
+    <div id="storyOpts">
+      <label>نقش هوش مصنوعی در داستان</label>
+      <select id="fMode"><option value="char">فقط نقش شخصیت</option><option value="narr">شخصیت + راوی</option></select>
+      <label>طول پاسخ</label>
+      <select id="fLen"><option value="short">کوتاه</option><option value="mid" selected>متوسط</option><option value="long">بلند</option></select>
+    </div>
+    <div id="secs" style="margin-top:16px"></div>
+    <button class="s" id="addX" style="width:100%;margin-bottom:14px">+ شخصیت دیگه به همین چت</button>
+    <label>دنیای داستان (قوانین، مکان‌ها، جادو…)</label><textarea id="fLore"></textarea>
+    <button id="createBtn" style="width:100%;margin-top:18px">شروع</button>
+  </div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<div id="chat" class="view">
+  <header>
+    <button class="ic" id="cBack">→</button>
+    <div class="av" id="cAv">🎭</div>
+    <div style="flex:1;min-width:0"><h1 id="cName"></h1><small id="cSub" style="color:var(--mut)"></small></div>
+    <button class="ic" id="cSet">⚙️</button>
+  </header>
+  <div class="panel" id="panel">
+    <label style="margin-top:0">📌 یادداشت‌های ثابت (همیشه یادش می‌مونه)</label>
+    <textarea id="pinned"></textarea>
+    <label>🧠 خلاصه‌ی حافظه</label>
+    <div id="sum" style="font-size:14px;color:var(--mut);white-space:pre-wrap"></div>
+    <button class="s" id="sumNow" style="margin-top:6px;padding:6px 10px;font-size:13px">🔄 بروزرسانی خلاصه الان</button>
+    <label>حالت چت</label>
+    <select id="cTalk"><option value="chat">فقط حرف زدن</option><option value="story">داستان</option></select>
+    <div class="tools">
+      <button class="s" id="editBtn" style="flex-basis:100%">✏️ ویرایش کارت‌ها و اطلاعات</button>
+      <button class="s" id="time">⏳ گذشت زمان</button>
+      <button class="s" id="regen">🔄 بازسازی پاسخ</button>
+      <button class="s" id="undo">↩️ حذف آخرین پیام</button>
+      <button class="s" id="exp">💾 خروجی متنی</button>
+      <button class="d" id="del">حذف چت</button>
+    </div>
+    <label>🏰 مکان‌ها</label><div id="places" class="gal"></div>
+    <small style="color:var(--mut);display:block;margin-top:8px">نکته: روی عکس بالا بزن تا بین عکس‌ها و فرم‌های شخصیت عوض بشه.</small>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <div class="bar"><textarea id="inp" rows="1" placeholder="هرچی دلت می‌خواد بنویس…"></textarea><button id="send">ارسال</button></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let st={chats:[],cfg:{preset:'openrouter',endpoint:'https://openrouter.ai/api/v1/chat/completions',key:'',model:'openrouter/free',temp:0.95},theme:''};
+let cur=null,busy=false,tgt='ch',xn=0,editing=null,saving=Promise.resolve();
+const G={ch:[],me:[],chP:[],meP:[]};
+
+const DB={
+  db:null,
+  open(){
+    if(this.db)return Promise.resolve(this.db);
+    return new Promise((res,rej)=>{
+      const r=indexedDB.open('rp_standalone_db',1);
+      r.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv')};
+      r.onsuccess=()=>{this.db=r.result;res(this.db)};
+      r.onerror=()=>rej(r.error);
+    });
+  },
+  async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv','readonly').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv','readwrite').objectStore('kv').put(v,k);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
+};
+
+function mig(c){
+  c.photos=c.photos||(c.photo?[{src:c.photo,label:''}]:[]);
+  c.powers=c.powers||'';c.pet=c.pet||'';
+  c.me=c.me||{name:'',personality:'',background:'',powers:'',speech:'',pet:'',photos:[]};
+  c.talk=c.talk||'story';c.others=c.others||[];c.title=c.title||'';c.pi=c.pi||0;
+  [c,c.me,...c.others].forEach(x=>{x.place=x.place||{name:'',desc:'',origin:'',photos:[]}});
+}
+function save(){saving=saving.then(()=>DB.set('state',st)).catch(()=>toast('خطا در ذخیره اطلاعات'))}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4000)}
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id))}
+function applyTheme(){if(st.theme)document.documentElement.setAttribute('data-theme',st.theme);else document.documentElement.removeAttribute('data-theme')}
+
+$('#themeBtn').onclick=()=>{
+  st.theme=st.theme==='dark'?'light':st.theme==='light'?'':'dark';
+  applyTheme();save();toast(st.theme==='dark'?'تم تاریک 🌙':st.theme==='light'?'تم روشن ☀️':'تم خودکار سیستم');
+};
+
+function avatar(el,c){el.innerHTML='';const p=c.photos[c.pi||0]||c.photos[0];if(p){const i=document.createElement('img');i.src=p.src;el.appendChild(i)}else el.textContent='🎭'}
+
+function renderList(){
+  const box=$('#chats');box.innerHTML='';
+  if(!st.chats.length){const d=document.createElement('div');d.className='empty';d.textContent='هنوز چتی نساختی.\nاول از ⚙️ کلید اتصال رو بذار، بعد روی «چت جدید» بزن ✨';box.appendChild(d);return}
+  st.chats.slice().sort((a,b)=>b.ts-a.ts).forEach(c=>{
+    const it=document.createElement('div');it.className='item';
+    const a=document.createElement('div');a.className='av';avatar(a,c);
+    const t=document.createElement('div');const b=document.createElement('b');b.textContent=c.title||[c.name,...c.others.map(o=>o.name)].join('، ');
+    const s=document.createElement('small');s.dir='auto';const l=c.msgs[c.msgs.length-1];s.textContent=l?l.t.slice(0,80):c.lang;
+    t.append(b,s);it.append(a,t);it.onclick=()=>openChat(c.id);box.appendChild(it);
+  });
+}
+
+// Settings
+function loadCfgUI(){
+  const c=st.cfg;
+  $('#sPreset').value=c.preset||'openrouter';
+  $('#sEnd').value=c.endpoint||'https://openrouter.ai/api/v1/chat/completions';
+  $('#sKey').value=c.key||'';
+  $('#sModel').value=c.model||'openrouter/free';
+  const opts=[...$('#sModelPick').options].map(o=>o.value);
+  $('#sModelPick').value=opts.includes(c.model)?c.model:'__custom__';
+  $('#sTemp').value=c.temp??0.95;
+  $('#tempVal').textContent=$('#sTemp').value;
+}
+$('#cfgBtn').onclick=()=>{loadCfgUI();show('settings')};
+$('#sBack').onclick=()=>show('list');
+$('#sPreset').onchange=e=>{
+  const v=e.target.value;
+  if(v==='openrouter')$('#sEnd').value='https://openrouter.ai/api/v1/chat/completions';
+  else if(v==='xai'){$('#sEnd').value='https://api.x.ai/v1/chat/completions';$('#sModel').value='grok-4.3'}
+  else if(v==='custom')$('#sEnd').value='http://localhost:11434/v1/chat/completions';
+};
+$('#sModelPick').onchange=e=>{if(e.target.value!=='__custom__')$('#sModel').value=e.target.value};
+$('#sTemp').oninput=e=>{$('#tempVal').textContent=e.target.value};
+$('#saveCfg').onclick=()=>{
+  st.cfg={
+    preset:$('#sPreset').value,
+    endpoint:$('#sEnd').value.trim(),
+    key:$('#sKey').value.trim(),
+    model:$('#sModel').value.trim(),
+    temp:parseFloat($('#sTemp').value)||0.95
+  };
+  save();toast('تنظیمات ذخیره شد ✅');show('list');
+};
+
+$('#bakExp').onclick=()=>{
+  const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='roleplay-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();URL.revokeObjectURL(a.href);
+};
+$('#bakImp').onclick=()=>$('#impFile').click();
+$('#impFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||!Array.isArray(d.chats))return toast('فایل بکاپ معتبر نیست');
+    d.chats.forEach(mig);
+    st.chats=d.chats;if(d.cfg)st.cfg=Object.assign(st.cfg,d.cfg);
+    save();renderList();toast('بکاپ با موفقیت بازیابی شد ✅');
+  }catch(err){toast('خطا در خواندن فایل بکاپ')}
+};
+
+// AI API Call (OpenAI-compatible + Streaming)
+async function callAI(messages,{onText,temperature}={}){
+  const cfg=st.cfg;
+  if(!cfg.endpoint)throw new Error('آدرس API خالی است');
+  if(cfg.preset!=='custom'&&!cfg.key){
+    toast('اول توی تنظیمات (⚙️) کلید API رو وارد کن');
+    loadCfgUI();show('settings');
+    throw new Error('NO_KEY');
+  }
+  const headers={'Content-Type':'application/json'};
+  if(cfg.key)headers['Authorization']='Bearer '+cfg.key;
+  if(cfg.endpoint.includes('openrouter.ai')){
+    headers['HTTP-Referer']=location.href.startsWith('http')?location.href:'http://localhost';
+    headers['X-Title']='Persian Roleplay Web';
+  }
+  const stream=!!onText;
+  const res=await fetch(cfg.endpoint,{
+    method:'POST',
+    headers,
+    body:JSON.stringify({
+      model:cfg.model,
+      messages,
+      temperature:temperature??cfg.temp??0.95,
+      stream
+    })
+  });
+  if(!res.ok){
+    const txt=await res.text();
+    let msg=txt;
+    try{const j=JSON.parse(txt);msg=j.error?.message||j.message||txt}catch(e){}
+    throw new Error('خطا ('+res.status+'): '+String(msg).slice(0,180));
+  }
+  if(!stream){
+    const j=await res.json();
+    return j.choices?.[0]?.message?.content||'';
+  }
+  const ct=res.headers.get('content-type')||'';
+  if(ct.includes('application/json')){
+    const j=await res.json();
+    const full=j.choices?.[0]?.message?.content||'';
+    onText(full);return full;
+  }
+  const reader=res.body.getReader(),dec=new TextDecoder();
+  let buf='',full='';
+  while(true){
+    const{value,done}=await reader.read();
+    if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    const lines=buf.split('\n');buf=lines.pop();
+    for(const l of lines){
+      const t=l.trim();if(!t.startsWith('data:'))continue;
+      const d=t.slice(5).trim();if(d==='[DONE]')continue;
+      try{
+        const j=JSON.parse(d);
+        const c=j.choices?.[0]?.delta?.content;
+        if(c){full+=c;onText(full)}
+      }catch(e){}
+    }
+  }
+  return full;
+}
+
+// Form & Character builder
+function sec(p,t){return '<div class="sec"><h2>'+t+'</h2><div id="'+p+'G" class="gal"></div>'+
+'<div class="row"><button class="s" data-add="'+p+'">+ عکس (فرم‌ها، سن‌ها…)</button><button id="'+p+'Ana" data-ana="'+p+'" disabled>✨ ساخت از روی عکس اول</button></div>'+
+'<label>اسم</label><input type="text" id="'+p+'Name"><label>جنسیت و سن</label><input type="text" id="'+p+'Gen" placeholder="مثلاً: مرد، ۲۸ ساله">'+
+'<label>شخصیت و رفتار (به جای صفت خشک، رفتارش را بنویس)</label><textarea id="'+p+'Pers" placeholder="مثلاً: مغرور، تندخو و سلطه‌جو. سریع عصبی می‌شه و کوتاه نمیاد…"></textarea>'+
+'<label>پیش‌زمینه</label><textarea id="'+p+'Back"></textarea>'+
+'<label>قدرت‌ها و توانایی‌ها</label><textarea id="'+p+'Pow"></textarea>'+
+'<label>لحن حرف زدن (حتماً ۱-۲ جمله مثال بنویس)</label><input type="text" id="'+p+'Sp" placeholder="مثلاً: آمرانه و کوتاه؛ «حرف اضافه نزن، بیا جلو.»">'+
+'<label>همراه جادویی یا حیوان (اختیاری)</label><input type="text" id="'+p+'Pet" placeholder="مثلاً: روباه کوچک نقره‌ای">'+
+'<label>مکان یا سرزمین</label><input type="text" id="'+p+'Pl" placeholder="مثلاً: قلعه‌ی سیاه">'+
+'<label>توضیح مکان</label><textarea id="'+p+'PlD"></textarea>'+
+'<label>منشأ قدرت</label><input type="text" id="'+p+'Or">'+
+'<div id="'+p+'PG" class="gal" style="margin-top:8px"></div><button class="s" data-add="'+p+'P" style="width:100%">+ عکس مکان</button></div>'}
+
+function gal(p){
+  const box=$('#'+p+'G');box.innerHTML='';
+  G[p].forEach((x,i)=>{const d=document.createElement('div');d.className='gi';
+    const im=document.createElement('img');im.src=x.src;
+    const l=document.createElement('input');l.type='text';l.value=x.label;l.placeholder='مثلاً: حالت عادی';l.oninput=()=>{x.label=l.value};
+    const r=document.createElement('b');r.textContent='×';r.onclick=()=>{G[p].splice(i,1);gal(p)};
+    d.append(im,l,r);box.appendChild(d)});
+  const a=$('#'+p+'Ana');if(a)a.disabled=!G[p].length;
+}
+$('#newBtn').onclick=()=>{
+  $('#secs').innerHTML=sec('ch','🎭 شخصیتِ هوش مصنوعی')+sec('me','🙋 شخصیت خودت');
+  editing=null;$('#fH').textContent='ساخت چت جدید';$('#createBtn').textContent='شروع';xn=0;$('#fTitle').value='';G.ch=[];G.me=[];G.chP=[];G.meP=[];$('#fLore').value='';gal('ch');gal('me');gal('chP');gal('meP');storyVis();show('form');
+};
+function storyVis(){$('#storyOpts').style.display=$('#fTalk').value==='story'?'block':'none'}
+$('#fTalk').onchange=storyVis;
+$('#addX').onclick=()=>{xn++;const p='x'+xn;G[p]=[];G[p+'P']=[];$('#secs').insertAdjacentHTML('beforeend',sec(p,xt(xn)));gal(p);gal(p+'P')};
+$('#fBack').onclick=()=>{if(editing){editing=null;show('chat')}else show('list')};
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]'),n=e.target.closest('[data-ana]');
+  if(a){tgt=a.dataset.add;$('#file').click()}
+  if(n)ana(n.dataset.ana);
+});
+$('#file').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const img=new Image(),u=URL.createObjectURL(f),p=tgt;
+  img.onload=()=>{const k=Math.min(1,512/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    G[p].push({src:cv.toDataURL('image/jpeg',.8),label:''});URL.revokeObjectURL(u);gal(p)};
+  img.src=u;
+};
+
+async function ana(p){
+  const btn=$('#'+p+'Ana'),old=btn.textContent;btn.disabled=true;btn.textContent='در حال بررسی عکس…';
+  try{
+    const lang=$('#fLang').value;
+    const prompt='Look at this image and invent a bold, vivid roleplay character '+(p==='me'?'for the user ':'')+'inspired by its look, mood, clothing and setting. Write all values in '+lang+' in natural everyday language. Pick a fantasy/non-Iranian name fitting the role. Reply with ONLY valid JSON (no markdown): {"name":"","gender":"","personality":"","background":"","powers":"","speech":"","pet":"","lore":"","place":"","placeDesc":"","origin":""}. In speech, include 1-2 short example quotes of how they talk.';
+    const raw=await callAI([{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:G[p][0].src}}]}],{temperature:0.8});
+    const clean=raw.replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/```$/,'').trim();
+    const r=JSON.parse(clean);
+    const set=(k,v)=>{$('#'+p+k).value=v||''};
+    set('Name',r.name);set('Gen',r.gender);set('Pers',r.personality);set('Back',r.background);set('Pow',r.powers);set('Sp',r.speech);set('Pet',r.pet);set('Pl',r.place);set('PlD',r.placeDesc);set('Or',r.origin);
+    if(p==='ch'&&r.lore)$('#fLore').value=r.lore;
+    toast('آماده شد! می‌تونی هر بخشش رو ویرایش کنی');
+  }catch(e){toast('این مدل عکس رو ساپورت نکرد یا خطا داد: '+(e.message||''))}
+  btn.disabled=false;btn.textContent=old;
+}
+
+const rd=p=>({name:$('#'+p+'Name').value.trim(),gender:$('#'+p+'Gen').value,personality:$('#'+p+'Pers').value,background:$('#'+p+'Back').value,powers:$('#'+p+'Pow').value,speech:$('#'+p+'Sp').value,pet:$('#'+p+'Pet').value,place:{name:$('#'+p+'Pl').value,desc:$('#'+p+'PlD').value,origin:$('#'+p+'Or').value,photos:G[p+'P'].map(x=>({src:x.src,label:x.label}))},photos:G[p].map(x=>({src:x.src,label:x.label}))});
+
+$('#createBtn').onclick=()=>{
+  const ch=rd('ch'),me=rd('me');if(!ch.name)return toast('یه اسم برای شخصیت بنویس');
+  if(editing){const c=editing;Object.assign(c,ch,{title:$('#fTitle').value.trim(),lang:$('#fLang').value,talk:$('#fTalk').value,mode:$('#fMode').value,len:$('#fLen').value,lore:$('#fLore').value,me,others:Array.from({length:xn},(_,i)=>rd('x'+(i+1))).filter(o=>o.name)});if((c.pi||0)>=c.photos.length)c.pi=0;editing=null;save();openChat(c.id);toast('ذخیره شد ✅');return}
+  const c=Object.assign({id:'c'+Date.now(),lang:$('#fLang').value,talk:$('#fTalk').value,mode:$('#fMode').value,len:$('#fLen').value,title:$('#fTitle').value.trim(),lore:$('#fLore').value,me,others:Array.from({length:xn},(_,i)=>rd('x'+(i+1))).filter(o=>o.name),pinned:'',summary:'',sumN:0,msgs:[],ts:Date.now(),pi:0},ch);
+  st.chats.push(c);save();openChat(c.id);gen(c,true);
+};
+
+function xt(n){return '👥 شخصیت اضافه '+n+' (برای حذف، اسمش رو پاک کن)'}
+function fill(p,x){
+  const v=(k,t)=>{$('#'+p+k).value=t||''};
+  v('Name',x.name);v('Gen',x.gender);v('Pers',x.personality);v('Back',x.background);v('Pow',x.powers);v('Sp',x.speech);v('Pet',x.pet);
+  v('Pl',x.place.name);v('PlD',x.place.desc);v('Or',x.place.origin);
+  G[p]=x.photos.map(y=>({src:y.src,label:y.label}));G[p+'P']=x.place.photos.map(y=>({src:y.src,label:y.label}));gal(p);gal(p+'P');
+}
+$('#editBtn').onclick=()=>{
+  const c=cur;editing=c;xn=c.others.length;
+  $('#secs').innerHTML=sec('ch','🎭 شخصیتِ هوش مصنوعی')+sec('me','🙋 شخصیت خودت')+c.others.map((o,i)=>sec('x'+(i+1),xt(i+1))).join('');
+  fill('ch',c);fill('me',c.me);c.others.forEach((o,i)=>fill('x'+(i+1),o));
+  $('#fTitle').value=c.title;$('#fLang').value=c.lang;$('#fTalk').value=c.talk;$('#fMode').value=c.mode||'char';$('#fLen').value=c.len||'mid';$('#fLore').value=c.lore;
+  storyVis();$('#fH').textContent='ویرایش کارت‌ها';$('#createBtn').textContent='ذخیره تغییرات';$('#panel').classList.remove('on');show('form');
+};
+
+function openChat(id){
+  cur=st.chats.find(c=>c.id===id);if(!cur)return;
+  const nms=[cur.name,...cur.others.map(o=>o.name)].join('، ');
+  $('#cName').textContent=cur.title||nms;$('#cSub').textContent=cur.title?nms:'';
+  avatar($('#cAv'),cur);$('#pinned').value=cur.pinned;$('#cTalk').value=cur.talk;$('#panel').classList.remove('on');
+  renderMsgs();show('chat');
+}
+$('#cAv').onclick=()=>{const n=cur.photos.length;if(n<2)return;cur.pi=((cur.pi||0)+1)%n;avatar($('#cAv'),cur);save();toast(cur.photos[cur.pi].label||'عکس '+(cur.pi+1))};
+$('#cBack').onclick=()=>{renderList();show('list')};
+
+function places(){
+  const b=$('#places');b.innerHTML='';
+  [cur,cur.me,...cur.others].forEach(x=>{
+    if(!x||!x.place)return;
+    x.place.photos.forEach(p=>{
+      const d=document.createElement('div');d.className='gi';
+      const im=document.createElement('img');im.src=p.src;
+      const s=document.createElement('small');s.textContent=(p.label||x.place.name||'')+(x.name?' ('+x.name+')':'');s.style.fontSize='11px';
+      d.append(im,s);b.appendChild(d);
+    });
+  });
+  if(!b.children.length)b.textContent='هنوز عکس مکانی اضافه نشده';
+}
+$('#cSet').onclick=()=>{places();$('#sum').textContent=cur.summary||'هنوز خلاصه‌ای ساخته نشده.';$('#panel').classList.toggle('on')};
+$('#pinned').oninput=e=>{cur.pinned=e.target.value;save()};
+$('#cTalk').onchange=e=>{cur.talk=e.target.value;save()};
+
+function who(m){
+  if(m.r==='u')return cur.me;
+  const found=[cur,...cur.others].find(x=>x.name===m.who);
+  return found||{name:m.who||cur.name,photos:[]};
+}
+function renderMsgs(){
+  const b=$('#msgs');b.innerHTML='';
+  cur.msgs.forEach((m,i)=>{
+    const x=who(m),nm=m.r==='u'?(cur.me.name||'من'):(cur.others.length?(m.who||x.name):cur.name);
+    const row=document.createElement('div');row.className='r '+m.r;
+    const a=document.createElement('div');a.className='av sm';avatar(a,x);if(!x.photos.length)a.textContent=nm.slice(0,1);
+    const d=document.createElement('div');d.className='m '+m.r;
+    const n=document.createElement('div');n.textContent=nm;n.style.cssText='font-size:12px;font-weight:bold;margin-bottom:2px;color:'+(m.r==='u'?'rgba(255,255,255,.8)':'var(--ac)');
+    const t=document.createElement('div');t.dir='auto';t.textContent=m.t;t.id='m'+i;
+    d.append(n,t);
+    if(m.r==='u')row.append(a,d);else row.append(d,a);
+    b.appendChild(row);
+  });
+  b.scrollTop=b.scrollHeight;
+}
+
+function card(x,role){
+  const L=x.photos.map(p=>p.label).filter(Boolean).join(', ');
+  return role+': '+(x.name||'(unnamed)')+(x.gender?'\n  Gender/age: '+x.gender:'')+'\n  Personality: '+x.personality+'\n  Background: '+x.background+'\n  Powers: '+x.powers+'\n  Speech style: '+x.speech+(x.pet?'\n  Companion: '+x.pet:'')+(L?'\n  Forms/looks: '+L:'')+(x.place&&(x.place.name||x.place.desc)?'\n  Home/Place: '+x.place.name+' - '+x.place.desc:'')+(x.place&&x.place.origin?'\n  Power origin: '+x.place.origin:'')+'\n';
+}
+
+function buildMessages(c,opening){
+  const un=c.me.name||'User',chat=c.talk==='chat',grp=c.others.length>0;
+  const L={short:'1-2 short paragraphs',mid:'2-4 paragraphs',long:'4-6 paragraphs'}[c.len||'mid'];
+  let sys='You are an immersive roleplay actor writing fictional drama/romance. Never break character, never act like a helpful AI assistant, and never offer numbered choices.\n\n';
+  sys+=(grp?'CAST (you play ALL of these characters):\n'+[c,...c.others].map(x=>card(x,'CHARACTER')).join('\n'):card(c,'YOUR CHARACTER (you play this)'))+'\n'+card(c.me,'USER CHARACTER (never speak or act for them)')+'\nWORLD: '+c.lore+'\n\n';
+  sys+='LANGUAGE: Write in '+c.lang+'. Use natural, everyday spoken dialogue.'+(c.lang==='فارسی'?' Use pure colloquial spoken Persian (محاوره‌ای) like «می‌خوام، چته، گوش کن، وایسا». Never sound formal, bookish, or robotic.':'')+'\n';
+  sys+=chat?'MODE: Casual texting/chat in character (1-4 short sentences). Stay in the present moment; short *actions* in asterisks are fine.\n':
+  'MODE: Story. Drive the scene with vivid actions, body language, and dialogue. Length: '+L+'. '+(c.mode==='narr'?'You may narrate the scene and side characters.':'Act and speak only as your character.')+'\n';
+  sys+='SHOW, DON\'T TELL: NEVER state or announce your own personality labels out loud (NEVER say things like "I am harsh", "I am controlling", or "I am angry"). Express traits strictly through sharp dialogue, tone, interruptions, physical presence, and decisive actions.\n';
+  sys+='DRAMATIC REALISM: Adult characters in fiction have real flaws, pride, tempers, and intensity. If a character is dominant, stubborn, furious, or jealous, let them genuinely clash, snap, raise their voice, grab a wrist/arm in the heat of an argument, block the door, or pull someone close—just like a gripping dramatic novel or movie. Do NOT soften conflicts, do NOT apologize easily, and do NOT turn into a polite, meek doll.\n';
+  sys+='ROMANCE & PASSION: Adult romance, tension, flirting, embraces, and passionate kisses are a normal part of the story. Commit fully to emotional and physical chemistry with atmosphere and feeling, never dodging or changing the subject. Keep scenes novelistic (non-pornographic). No romance for minors.\n';
+  sys+='LIVING WORLD: Characters pursue their own goals and react dynamically when time passes or the user returns.\n';
+  sys+='NAMES: Any newly invented character or place must fit the story world (avoid common Persian names unless the world calls for them).\n';
+  if(grp)sys+='FORMAT: Start every line with [Name] text. Only cast members speak, never '+un+'.\n';
+  else sys+='FORMAT: Write your character\'s reply directly without a name prefix.\n';
+  if(c.pinned.trim())sys+='\nPINNED FACTS (always true):\n'+c.pinned+'\n';
+  if(c.summary)sys+='\nSTORY SO FAR:\n'+c.summary+'\n';
+
+  const msgs=[{role:'system',content:sys}];
+  const rec=c.msgs.filter(m=>m.t).slice(-26);
+  for(const m of rec){
+    const role=m.r==='u'?'user':'assistant';
+    const text=(grp&&m.r==='a'?(m.who?'['+m.who+'] ':''):'')+m.t;
+    if(msgs.length>1&&msgs[msgs.length-1].role===role)msgs[msgs.length-1].content+='\n\n'+text;
+    else msgs.push({role,content:text});
+  }
+  if(opening||msgs[msgs.length-1].role!=='user'){
+    const trigger=opening?(chat?'(Start the conversation in character with 1-2 short sentences to '+un+'.)':'(Open the story with a short scene and a first line/action from '+c.name+'.)'):'(Continue in character.)';
+    msgs.push({role:'user',content:trigger});
+  }
+  return msgs;
+}
+
+function parse(c,t){
+  let last=null;
+  t.split('\n').forEach(l=>{
+    const g=l.match(/^\s*\[([^\]]+)\]\s*(.*)$/);
+    if(g){last={r:'a',who:g[1].trim(),t:g[2]};c.msgs.push(last)}
+    else if(l.trim()){if(last)last.t+='\n'+l.trim();else{last={r:'a',who:c.name,t:l.trim()};c.msgs.push(last)}}
+  });
+}
+
+async function gen(c,opening){
+  if(busy)return;
+  busy=true;$('#send').disabled=true;
+  const m={r:'a',t:'',who:c.others.length?'…':c.name};c.msgs.push(m);renderMsgs();
+  const el=document.getElementById('m'+(c.msgs.length-1));el.textContent='…';
+  try{
+    const txt=await callAI(buildMessages(c,opening),{
+      onText:full=>{m.t=full;el.textContent=full;$('#msgs').scrollTop=1e9}
+    });
+    m.t=txt;el.textContent=txt;
+    if(c.others.length){c.msgs.pop();parse(c,m.t);renderMsgs()}
+  }catch(e){
+    if(!m.t)c.msgs.pop();
+    if(e.message!=='NO_KEY')toast(e.message||'مشکلی پیش اومد');
+    renderMsgs();
+  }finally{
+    busy=false;$('#send').disabled=false;save();summarize(c);
+  }
+}
+
+async function summarize(c,force=false){
+  if(!force&&c.msgs.length-c.sumN<24)return;
+  const upto=force?c.msgs.length:Math.max(0,c.msgs.length-10);
+  const part=c.msgs.slice(c.sumN,upto);if(!part.length)return;
+  const un=c.me.name||'User';
+  try{
+    const txt=await callAI([
+      {role:'system',content:'Update a roleplay memory summary in '+c.lang+'. Keep names, key events, conflicts, relationships, promises, and open threads. Max 220 words.'},
+      {role:'user',content:'OLD SUMMARY:\n'+(c.summary||'(none)')+'\n\nNEW EVENTS:\n'+part.map(m=>(m.r==='u'?un:(m.who||c.name))+': '+m.t).join('\n')}
+    ],{temperature:0.3});
+    if(txt){c.summary=txt;c.sumN=upto;save();if(force)$('#sum').textContent=txt}
+  }catch(e){if(force)toast('خلاصه‌سازی انجام نشد')}
+}
+$('#sumNow').onclick=()=>summarize(cur,true);
+
+function send(){
+  const v=$('#inp').value.trim();if(!v||busy)return;
+  cur.msgs.push({r:'u',t:v});cur.ts=Date.now();$('#inp').value='';save();gen(cur,false);
+}
+$('#send').onclick=send;
+$('#inp').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();send()}};
+$('#regen').onclick=()=>{if(busy)return;const l=cur.msgs[cur.msgs.length-1];if(!l||l.r!=='a')return toast('آخرین پیام باید از شخصیت باشه');while(cur.msgs.length&&cur.msgs[cur.msgs.length-1].r==='a')cur.msgs.pop();$('#panel').classList.remove('on');gen(cur,!cur.msgs.length)};
+$('#time').onclick=()=>{if(busy)return;$('#panel').classList.remove('on');cur.msgs.push({r:'u',t:'⏳ مدتی می‌گذره… بعد برمی‌گردم.'});save();gen(cur,false)};
+$('#undo').onclick=()=>{if(busy||!cur.msgs.length)return;cur.msgs.pop();save();renderMsgs()};
+$('#del').onclick=function(){if(!this.dataset.s){this.dataset.s=1;this.textContent='مطمئنی؟ دوباره بزن';return}st.chats=st.chats.filter(c=>c!==cur);save();this.dataset.s='';this.textContent='حذف چت';renderList();show('list')};
+$('#exp').onclick=()=>{
+  const un=cur.me.name||'من';
+  const txt=(cur.title||cur.name)+'\n\n'+cur.msgs.map(m=>(m.r==='u'?un:(m.who||cur.name))+': '+m.t).join('\n\n');
+  const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(cur.title||cur.name)+'.txt';a.click();URL.revokeObjectURL(a.href);
+};
+
+(async()=>{
+  try{
+    let saved=await DB.get('state');
+    if(!saved){
+      const old=localStorage.getItem('rp1');
+      if(old){const p=JSON.parse(old);if(p&&p.chats)saved={chats:p.chats,cfg:st.cfg,theme:''}}
+    }
+    if(saved){
+      st.chats=saved.chats||[];st.cfg=Object.assign(st.cfg,saved.cfg||{});st.theme=saved.theme||'';
+      st.chats.forEach(mig);
+    }
+  }catch(e){}
+  applyTheme();renderList();
+})();
+</script>
+</body>
+</html>
